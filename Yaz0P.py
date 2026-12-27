@@ -1,12 +1,13 @@
-import sys
+from sys import exit as sysExit
+from sys import argv as sysArgv
 
-def exit(message="",waitBeforeExit=False,exitInsteadOfExcept=False):
+def __exit(message="",waitBeforeExit=False,exitInsteadOfExcept=False):
     if message != "":
         print(message)
     if waitBeforeExit:
         input("Press ENTER to exit program.")
     if exitInsteadOfExcept:
-        sys.exit()
+        sysExit()
     else:
         raise Exception(message)
 
@@ -18,12 +19,20 @@ def decode(inputPath,outputPath,verbose=False,waitBeforeExit=False,windows=False
     try: # Test if file exists, and read binary from it
         inputBinary = open(inputPath, "rb").read()
     except:
-        exit("File '" + inputPath + "' does not exist.", waitBeforeExit, exitInsteadOfExcept)
+        __exit(
+            "File '" + inputPath + "' does not exist.",
+            waitBeforeExit,
+            exitInsteadOfExcept
+        )
 
     if verbose:
         print("Testing if file is compressed with Yaz0")
     if str(inputBinary)[2:6] != "Yaz0": # Test if file is compressed with Yaz0
-        exit("File '" + inputPath + "' is not compressed with Yaz0.", waitBeforeExit, exitInsteadOfExcept)
+        __exit(
+            "File '" + inputPath + "' is not compressed with Yaz0.",
+            waitBeforeExit,
+            exitInsteadOfExcept
+        )
 
     if verbose:
         print("Getting size of resulting file")
@@ -113,7 +122,11 @@ def decode(inputPath,outputPath,verbose=False,waitBeforeExit=False,windows=False
     try:
         open(outputPath, "wb").write(decompressedData)
     except:
-        exit("Output directory does not exist, or error in the writing process.", waitBeforeExit, exitInsteadOfExcept)
+        __exit(
+            "Output directory does not exist, or error in the writing process.",
+            waitBeforeExit,
+            exitInsteadOfExcept
+        )
 
     print("\nSuccess! File generated at: '" + outputPath + "'")
 
@@ -122,7 +135,7 @@ def _main():
 
     inputPath = "" # Yaz0 compressed file (usually .szs)
     outputPath = "" # The folder which will contain the decompressed file (defaults to parent of input file)
-    args = sys.argv[1:]
+    args = sysArgv[1:]
 
     # Argument handling
     exitInsteadOfExcept = ("-e" in args or "--exit-instead-of-except" in args)
@@ -135,18 +148,20 @@ def _main():
             args.pop(i)
 
     if (len(args) < 1 or help):
-        exit("""Yaz0P file [optional:output_directory] [--options]
-
-    Options:
-        -h, --help
-            Show this guide
-        -v, --verbose
-            Make the program describe everything it does
-        -w, --wait-before-exit
-            Require an ENTER press before exiting the program
-        -e, --exit-instead-of-except
-            If an error is encountered, exit instead of raising an exception
-    \n\n""", waitBeforeExit, True)
+        __exit(
+            """Yaz0P file [optional:output_directory] [--options]
+            
+                Options:
+                    -h, --help
+                        Show this guide
+                    -v, --verbose
+                        Make the program describe everything it does
+                    -w, --wait-before-exit
+                        Require an ENTER press before exiting the program
+                    -e, --exit-instead-of-except
+                        If an error is encountered, exit instead of raising an exception
+                \n\n""", waitBeforeExit, True
+        )
     inputPath = args[0] # Get inputPath and outputPath from arguments
     windows = False
     if len(args) > 1:
@@ -162,7 +177,7 @@ def _main():
 
     decode(inputPath,outputPath,verbose,waitBeforeExit,windows,help,exitInsteadOfExcept)
 
-    exit("", waitBeforeExit, True)
+    __exit("", waitBeforeExit, True)
 
 if __name__ == "__main__":
     _main()
